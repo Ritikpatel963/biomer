@@ -88,11 +88,6 @@
                          alt="{{ $product->name }}"
                          class="avan__product-img"
                          id="mainImage">
-                  @else
-                    <img src="{{ asset('assets/images/product-bottle.svg') }}"
-                         alt="{{ $product->name }}"
-                         class="avan__product-img"
-                         id="mainImage">
                   @endif
                 </div>
 
@@ -200,8 +195,6 @@
                                onclick="selectVariation(this)">
                             @if($var->image_path)
                               <img src="{{ Storage::url($var->image_path) }}" alt="{{ $var->attribute_value }}" class="pd__variant-card-img">
-                            @else
-                              <img src="{{ asset('assets/images/product-bottle.svg') }}" alt="{{ $var->attribute_value }}" class="pd__variant-card-img">
                             @endif
                             <div class="pd__variant-card-info">
                               <p class="pd__variant-card-title">{{ $var->attribute_value }}</p>
@@ -222,14 +215,24 @@
 
                   {{-- ── CTA Buttons ── --}}
                   <div class="pd__cta-wrap">
-                    <button class="pd__cta-btn pd__cta-btn--primary" id="addToCartBtn"
-                            data-product-id="{{ $product->id }}">
-                      <i class="ri-shopping-cart-2-line btn-icon" aria-hidden="true"></i>
-                      <span>Add to Cart</span>
-                    </button>
-                    <a href="{{ route('products.index') }}" class="pd__cta-btn pd__cta-btn--outline">
-                      ← Back to Products
-                    </a>
+                    @if($product->is_upcoming)
+                      <div style="display:flex; align-items:center; gap:12px; background:linear-gradient(135deg,#fef3c7,#fde68a); border:1px solid #f59e0b; border-radius:12px; padding:14px 20px;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        <div>
+                          <p style="margin:0; font-weight:700; color:#92400e; font-size:1rem;">Coming Soon</p>
+                          <p style="margin:0; font-size:0.85rem; color:#b45309;">This product is not yet available for ordering.</p>
+                        </div>
+                      </div>
+                    @else
+                      <button class="pd__cta-btn pd__cta-btn--primary" id="addToCartBtn"
+                              data-product-id="{{ $product->id }}">
+                        <i class="ri-shopping-cart-2-line btn-icon" aria-hidden="true"></i>
+                        <span>Add to Cart</span>
+                      </button>
+                      <a href="{{ route('products.index') }}" class="pd__cta-btn pd__cta-btn--outline">
+                        ← Back to Products
+                      </a>
+                    @endif
                   </div>
 
                 </div>
@@ -343,6 +346,153 @@
   </section>
   @endif
 
+  {{-- DYNAMIC SECTIONS --}}
+  @php
+    $benefits      = array_filter((array)($product->benefits ?? []),      fn($v) => trim((string)$v) !== '');
+    $howItWorks    = array_filter((array)($product->how_it_works ?? []),  fn($v) => trim((string)$v) !== '');
+    $specs         = array_filter((array)($product->product_specifications ?? []), fn($v) => !empty($v['key']) && !empty($v['value']));
+    $crops         = array_filter((array)($product->recommended_crops ?? []),      fn($v) => !empty($v['category']) && !empty($v['crops']));
+    $appMethods    = array_filter((array)($product->application_methods ?? []),    fn($v) => !empty($v['method']) && !empty($v['dose']));
+  @endphp
+
+  @if(!empty($benefits))
+  <section class="avan__section" style="padding-top:0;">
+    <div class="container">
+      <div class="avan__header">
+        <div class="avan__header-top">
+          <svg class="avan__check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #2d7a45; flex-shrink: 0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+          <h2 class="avan__header-title" style="font-size:1.5rem;">Benefits</h2>
+        </div>
+      </div>
+      <div class="row g-3">
+        @foreach($benefits as $benefit)
+          <div class="col-md-6">
+            <div style="display:flex; align-items:flex-start; gap:14px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:16px 20px;">
+              <div style="flex-shrink:0; width:32px; height:32px; background:#2d7a45; border-radius:50%; display:flex; align-items:center; justify-content:center;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </div>
+              <span style="font-size:1rem; font-weight:500; color:#14532d; line-height:1.6;">{{ $benefit }}</span>
+            </div>
+          </div>
+        @endforeach
+      </div>
+    </div>
+  </section>
+  @endif
+
+  @if(!empty($howItWorks))
+  <section class="avan__section" style="padding-top:0;">
+    <div class="container">
+      <div class="avan__header">
+        <div class="avan__header-top">
+          <svg class="avan__check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #2d7a45; flex-shrink: 0;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <h2 class="avan__header-title" style="font-size:1.5rem;">How {{ $product->name }} Works</h2>
+        </div>
+      </div>
+      <div style="position:relative; padding-left:20px;">
+        @foreach(array_values($howItWorks) as $index => $step)
+          <div style="display:flex; gap:20px; margin-bottom:{{ $loop->last ? '0' : '8px' }}; position:relative;">
+            @if(!$loop->last)
+            <div style="position:absolute; left:19px; top:48px; width:2px; bottom:-8px; background:linear-gradient(to bottom,#2d7a45,#bbf7d0); z-index:0;"></div>
+            @endif
+            <div style="flex-shrink:0; width:40px; height:40px; background:#2d7a45; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1rem; color:#fff; z-index:1; box-shadow:0 2px 8px rgba(45,122,69,0.3);">{{ $index + 1 }}</div>
+            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:16px 20px; flex:1; box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+              <p style="margin:0; font-size:1rem; color:#374151; line-height:1.7;">{{ $step }}</p>
+            </div>
+          </div>
+        @endforeach
+      </div>
+    </div>
+  </section>
+  @endif
+
+  @if(!empty($specs))
+  <section class="avan__section" style="padding-top:0;">
+    <div class="container">
+      <div class="avan__header">
+        <div class="avan__header-top">
+          <svg class="avan__check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #2d7a45; flex-shrink: 0;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+          <h2 class="avan__header-title" style="font-size:1.5rem;">Product Specifications</h2>
+        </div>
+      </div>
+      <div style="border-radius:14px; overflow:hidden; border:1px solid #e5e7eb; box-shadow:0 1px 6px rgba(0,0,0,0.05);">
+        @foreach(array_values($specs) as $i => $spec)
+          <div style="display:flex; background:{{ $i % 2 === 0 ? '#f9fafb' : '#fff' }}; border-bottom:1px solid #f0f0f0;">
+            <div style="width:35%; padding:14px 20px; font-weight:600; color:#1f2937; font-size:0.95rem; border-right:1px solid #f0f0f0;">{{ $spec['key'] }}</div>
+            <div style="flex:1; padding:14px 20px; color:#4b5563; font-size:0.95rem;">{{ $spec['value'] }}</div>
+          </div>
+        @endforeach
+      </div>
+    </div>
+  </section>
+  @endif
+
+  @if(!empty($crops))
+  <section class="avan__section" style="padding-top:0;">
+    <div class="container">
+      <div class="avan__header">
+        <div class="avan__header-top">
+          <svg class="avan__check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #2d7a45; flex-shrink: 0;"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+          <h2 class="avan__header-title" style="font-size:1.5rem;">Recommended Crops</h2>
+        </div>
+      </div>
+      <div class="row g-4">
+        @foreach($crops as $crop)
+          <div class="col-md-6 col-lg-4">
+            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:16px; padding:20px 22px; height:100%; box-shadow:0 2px 8px rgba(0,0,0,0.05); transition:box-shadow 0.2s;" onmouseover="this.style.boxShadow='0 6px 20px rgba(45,122,69,0.15)'" onmouseout="this.style.boxShadow='0 2px 8px rgba(0,0,0,0.05)'">
+              <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+                @if(!empty($crop['icon']))
+                  <img src="{{ Storage::url($crop['icon']) }}" alt="{{ $crop['category'] }}" style="width:44px; height:44px; object-fit:contain; border-radius:10px; border:1px solid #e5e7eb; padding:4px; background:#f9fafb;">
+                @else
+                  <div style="width:44px; height:44px; background:linear-gradient(135deg,#bbf7d0,#86efac); border-radius:10px; display:flex; align-items:center; justify-content:center;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                  </div>
+                @endif
+                <h5 style="margin:0; font-size:1rem; font-weight:700; color:#14532d;">{{ $crop['category'] }}</h5>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                @foreach(array_map('trim', explode(',', $crop['crops'])) as $cropName)
+                  @if($cropName)
+                  <span style="background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; border-radius:20px; padding:3px 12px; font-size:0.85rem; font-weight:500;">{{ $cropName }}</span>
+                  @endif
+                @endforeach
+              </div>
+            </div>
+          </div>
+        @endforeach
+      </div>
+    </div>
+  </section>
+  @endif
+
+  @if(!empty($appMethods))
+  <section class="avan__section" style="padding-top:0;">
+    <div class="container">
+      <div class="avan__header">
+        <div class="avan__header-top">
+          <svg class="avan__check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #2d7a45; flex-shrink: 0;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+          <h2 class="avan__header-title" style="font-size:1.5rem;">Application Methods</h2>
+        </div>
+      </div>
+      <div class="row g-3">
+        @foreach($appMethods as $method)
+          <div class="col-md-6">
+            <div style="display:flex; align-items:center; gap:16px; background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:16px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+              <div style="flex-shrink:0; width:44px; height:44px; background:linear-gradient(135deg,#dbeafe,#bfdbfe); border-radius:12px; display:flex; align-items:center; justify-content:center;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+              </div>
+              <div>
+                <div style="font-weight:700; font-size:0.95rem; color:#1f2937; margin-bottom:2px;">{{ $method['method'] }}</div>
+                <div style="font-size:0.9rem; color:#6b7280;">Dose: <span style="color:#2d7a45; font-weight:600;">{{ $method['dose'] }}</span></div>
+              </div>
+            </div>
+          </div>
+        @endforeach
+      </div>
+    </div>
+  </section>
+  @endif
+
   @if($product->faqs->count())
   <section class="avan__section" style="padding-top:0;">
     <div class="container">
@@ -427,7 +577,7 @@
        SECTION 5: Reviews & Ratings
   ======================== -->
   @php
-    $approvedReviews = $product->approvedReviews()->with('customer')->latest()->get();
+    $approvedReviews = $product->approvedReviews()->with('customer')->latest()->take(10)->get();
     $avgRating       = $product->avg_rating;
     $reviewCount     = $product->review_count;
     $isLoggedIn      = Auth::guard('customer')->check();

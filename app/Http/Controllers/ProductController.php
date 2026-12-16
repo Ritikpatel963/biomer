@@ -105,6 +105,19 @@ class ProductController extends Controller
                     );
                 }
 
+                // Process crop icons
+                $crops = $request->recommended_crops ?? [];
+                if (is_array($crops)) {
+                    foreach ($crops as $i => &$cropData) {
+                        if ($request->hasFile("recommended_crops.{$i}.icon")) {
+                            $cropData['icon'] = SafeImageUpload::storePublic($request->file("recommended_crops.{$i}.icon"), 'products/crops');
+                        } else {
+                            $cropData['icon'] = $cropData['icon_old'] ?? ($cropData['icon'] ?? null);
+                        }
+                        unset($cropData['icon_old']);
+                    }
+                }
+
                 // 2. Create product
                 $product = Product::create([
                     'name'              => $request->name,
@@ -115,6 +128,11 @@ class ProductController extends Controller
                     'technical_content' => $request->technical_content,
                     'description'       => $request->description,
                     'short_description' => $request->short_description,
+                    'benefits'          => $request->benefits ?? [],
+                    'how_it_works'      => $request->how_it_works ?? [],
+                    'product_specifications' => $request->product_specifications ?? [],
+                    'recommended_crops' => $crops,
+                    'application_methods' => $request->application_methods ?? [],
                     'base_price'        => $request->base_price,
                     'unit'              => $request->unit ?? 'kg',
                     'manage_stock'      => $request->boolean('manage_stock'),
@@ -122,6 +140,7 @@ class ProductController extends Controller
                     'shipping_charge'   => $request->shipping_charge ?? 0,
                     'tax_rate'          => $request->tax_rate ?? 0,
                     'status'            => $request->status,
+                    'is_upcoming'       => $request->boolean('is_upcoming'),
                     'featured_image'    => $featuredImagePath,
                     'video_url'         => $request->video_url,
                     'meta_title'        => $request->meta_title,
@@ -327,6 +346,19 @@ class ProductController extends Controller
                     );
                 }
 
+                // Process crop icons
+                $crops = $request->recommended_crops ?? [];
+                if (is_array($crops)) {
+                    foreach ($crops as $i => &$cropData) {
+                        if ($request->hasFile("recommended_crops.{$i}.icon")) {
+                            $cropData['icon'] = SafeImageUpload::storePublic($request->file("recommended_crops.{$i}.icon"), 'products/crops');
+                        } else {
+                            $cropData['icon'] = $cropData['icon_old'] ?? ($cropData['icon'] ?? null);
+                        }
+                        unset($cropData['icon_old']);
+                    }
+                }
+
                 // 2. Update product
                 $product->update([
                     'name'              => $request->name,
@@ -337,6 +369,11 @@ class ProductController extends Controller
                     'technical_content' => $request->technical_content,
                     'description'       => $request->description,
                     'short_description' => $request->short_description,
+                    'benefits'          => $request->benefits ?? [],
+                    'how_it_works'      => $request->how_it_works ?? [],
+                    'product_specifications' => $request->product_specifications ?? [],
+                    'recommended_crops' => $crops,
+                    'application_methods' => $request->application_methods ?? [],
                     'base_price'        => $request->base_price,
                     'unit'              => $request->unit ?? 'kg',
                     'manage_stock'      => $request->boolean('manage_stock'),
@@ -344,6 +381,7 @@ class ProductController extends Controller
                     'shipping_charge'   => $request->shipping_charge ?? 0,
                     'tax_rate'          => $request->tax_rate ?? 0,
                     'status'            => $request->status,
+                    'is_upcoming'       => $request->boolean('is_upcoming'),
                     'featured_image'    => $featuredImagePath,
                     'video_url'         => $request->video_url,
                     'meta_title'        => $request->meta_title,
@@ -517,6 +555,7 @@ class ProductController extends Controller
     }
 
     // ── Frontend: Product Listing ──────────────────────────────────────────
+// ── Frontend: Product Listing ──────────────────────────────────────────
 public function shopIndex(Request $request)
 {
     $query = Product::with(['brand', 'category', 'variations'])
@@ -574,6 +613,10 @@ public function shopIndex(Request $request)
 
     // Sorting
     $sortBy = $request->get('sort', 'latest');
+
+    // 📌 Pin Gulabi Shakti to position 1 (must come BEFORE the switch)
+    $query->orderByRaw("CASE WHEN products.name LIKE 'Gulabi%' THEN 0 ELSE 1 END");
+
     switch ($sortBy) {
         case 'price_low':
             $variationPrices = DB::table('product_variations')
@@ -587,6 +630,7 @@ public function shopIndex(Request $request)
                 ->orderByRaw('COALESCE(variation_prices.min_price, products.base_price) ASC')
                 ->orderBy('products.base_price');
             break;
+
         case 'price_high':
             $variationPrices = DB::table('product_variations')
                 ->select('product_id', DB::raw('MAX(price) as max_price'))
@@ -599,12 +643,14 @@ public function shopIndex(Request $request)
                 ->orderByRaw('COALESCE(variation_prices.max_price, products.base_price) DESC')
                 ->orderByDesc('products.base_price');
             break;
+
         case 'name':
             $query->orderBy('products.name');
             break;
+
         case 'latest':
         default:
-            $query->latest();
+            $query->latest('products.created_at');
             break;
     }
 

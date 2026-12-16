@@ -6,6 +6,11 @@
 @endphp
 
 @section('content')
+    {{-- Fix overflow:hidden on parent that blocks position:sticky --}}
+    <style>
+        .admin-layout-card { overflow: visible !important; }
+        .product-editor__sidebar { position: sticky; top: 1rem; align-self: flex-start; }
+    </style>
     <div class="product-editor">
         @if (session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -118,7 +123,19 @@
                                         @endforeach
                                     </select>
                                 </div>
-
+                                
+                                <div class="col-md-4">
+                                    <label class="form-label d-block">Upcoming Product</label>
+                                    <div class="form-check form-switch mt-2">
+                                        <input class="form-check-input" type="checkbox" role="switch"
+                                               name="is_upcoming" id="isUpcomingToggle" value="1"
+                                               {{ old('is_upcoming', $product->is_upcoming ?? false) ? 'checked' : '' }}>
+                                        <label class="form-check-label" for="isUpcomingToggle">
+                                            Mark as Coming Soon
+                                        </label>
+                                    </div>
+                                    <small class="text-muted">When enabled, users cannot add this product to cart.</small>
+                                </div>
                                 <div class="col-12">
                                     <label class="form-label">Short Description</label>
                                     <textarea name="short_description" class="form-control" rows="2"
@@ -242,6 +259,156 @@
                         </div>
                     </div>
 
+
+                    {{-- Dynamic Product Sections (Tabbed) --}}
+                    <div class="card mb-4">
+                        <div class="card-header">Dynamic Sections</div>
+                        <div class="card-body">
+                            
+                            {{-- Tabs Navigation --}}
+                            <ul class="nav nav-tabs mb-4" id="dynamicSectionsTab" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="benefits-tab" data-bs-toggle="tab" data-bs-target="#benefits-pane" type="button" role="tab">Benefits</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="how-it-works-tab" data-bs-toggle="tab" data-bs-target="#how-it-works-pane" type="button" role="tab">How It Works</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="specs-tab" data-bs-toggle="tab" data-bs-target="#specs-pane" type="button" role="tab">Specifications</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="crops-tab" data-bs-toggle="tab" data-bs-target="#crops-pane" type="button" role="tab">Recommended Crops</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="methods-tab" data-bs-toggle="tab" data-bs-target="#methods-pane" type="button" role="tab">Application Methods</button>
+                                </li>
+                            </ul>
+
+                            {{-- Tabs Content --}}
+                            <div class="tab-content" id="dynamicSectionsTabContent">
+                                
+                                {{-- Benefits Tab --}}
+                                <div class="tab-pane fade show active" id="benefits-pane" role="tabpanel">
+                                    <div class="alert alert-light border mb-3 text-muted"><i class="ri-information-line me-1"></i> Add key benefits of this product (e.g. Improves root growth).</div>
+                                    <div id="benefits-container">
+                                        @php $benefits = old('benefits', $product->benefits ?? []); @endphp
+                                        @foreach($benefits as $index => $benefit)
+                                            <div class="input-group mb-2 dynamic-row">
+                                                <input type="text" name="benefits[]" class="form-control" value="{{ $benefit }}" placeholder="e.g. Improves Zinc Availability">
+                                                <button type="button" class="btn btn-outline-danger remove-row px-3"><i class="ri-delete-bin-line"></i></button>
+                                            </div>
+                                        @endforeach
+                                        @if(empty($benefits))
+                                            <div class="input-group mb-2 dynamic-row">
+                                                <input type="text" name="benefits[]" class="form-control" placeholder="e.g. Improves Zinc Availability">
+                                                <button type="button" class="btn btn-outline-danger remove-row px-3"><i class="ri-delete-bin-line"></i></button>
+                                            </div>
+                                        @endif
+                                    </div>
+                                    <button type="button" class="btn btn-outline-primary mt-2 add-row" data-target="#benefits-container" data-html='<div class="input-group mb-2 dynamic-row"><input type="text" name="benefits[]" class="form-control" placeholder="e.g. Improves Zinc Availability"><button type="button" class="btn btn-outline-danger remove-row px-3"><i class="ri-delete-bin-line"></i></button></div>'>+ Add Benefit</button>
+                                </div>
+
+                                {{-- How It Works Tab --}}
+                                <div class="tab-pane fade" id="how-it-works-pane" role="tabpanel">
+                                    <div class="alert alert-light border mb-3 text-muted"><i class="ri-information-line me-1"></i> Explain the step-by-step working mechanism.</div>
+                                    <div id="howitworks-container">
+                                        @php $how_it_works = old('how_it_works', $product->how_it_works ?? []); @endphp
+                                        @foreach($how_it_works as $index => $step)
+                                            <div class="input-group mb-2 dynamic-row">
+                                                <input type="text" name="how_it_works[]" class="form-control" value="{{ $step }}" placeholder="Step description...">
+                                                <button type="button" class="btn btn-outline-danger remove-row px-3"><i class="ri-delete-bin-line"></i></button>
+                                            </div>
+                                        @endforeach
+                                        @if(empty($how_it_works))
+                                            <div class="input-group mb-2 dynamic-row">
+                                                <input type="text" name="how_it_works[]" class="form-control" placeholder="Step description...">
+                                                <button type="button" class="btn btn-outline-danger remove-row px-3"><i class="ri-delete-bin-line"></i></button>
+                                            </div>
+                                        @endif
+                                    </div>
+                                    <button type="button" class="btn btn-outline-primary mt-2 add-row" data-target="#howitworks-container" data-html='<div class="input-group mb-2 dynamic-row"><input type="text" name="how_it_works[]" class="form-control" placeholder="Step description..."><button type="button" class="btn btn-outline-danger remove-row px-3"><i class="ri-delete-bin-line"></i></button></div>'>+ Add Step</button>
+                                </div>
+
+                                {{-- Specifications Tab --}}
+                                <div class="tab-pane fade" id="specs-pane" role="tabpanel">
+                                    <div class="alert alert-light border mb-3 text-muted"><i class="ri-information-line me-1"></i> Add key specifications like Product Type, Technical Name, etc.</div>
+                                    <div id="specs-container">
+                                        @php $specs = old('product_specifications', $product->product_specifications ?? []); @endphp
+                                        @foreach($specs as $index => $spec)
+                                            <div class="row g-2 mb-2 dynamic-row mx-0">
+                                                <div class="col-12 col-sm-5"><input type="text" name="product_specifications[{{ $index }}][key]" class="form-control" value="{{ $spec['key'] ?? '' }}" placeholder="Property"></div>
+                                                <div class="col-12 col-sm-5"><input type="text" name="product_specifications[{{ $index }}][value]" class="form-control" value="{{ $spec['value'] ?? '' }}" placeholder="Details"></div>
+                                                <div class="col-auto"><button type="button" class="btn btn-outline-danger remove-row"><i class="ri-delete-bin-line"></i></button></div>
+                                            </div>
+                                        @endforeach
+                                        @if(empty($specs))
+                                            <div class="row g-2 mb-2 dynamic-row mx-0">
+                                                <div class="col-12 col-sm-5"><input type="text" name="product_specifications[0][key]" class="form-control" placeholder="Property"></div>
+                                                <div class="col-12 col-sm-5"><input type="text" name="product_specifications[0][value]" class="form-control" placeholder="Details"></div>
+                                                <div class="col-auto"><button type="button" class="btn btn-outline-danger remove-row"><i class="ri-delete-bin-line"></i></button></div>
+                                            </div>
+                                        @endif
+                                    </div>
+                                    <button type="button" class="btn btn-outline-primary mt-2 add-row-indexed" data-target="#specs-container" data-name="product_specifications" data-html='<div class="row g-2 mb-2 dynamic-row mx-0"><div class="col-12 col-sm-5"><input type="text" name="product_specifications[__INDEX__][key]" class="form-control" placeholder="Property"></div><div class="col-12 col-sm-5"><input type="text" name="product_specifications[__INDEX__][value]" class="form-control" placeholder="Details"></div><div class="col-auto"><button type="button" class="btn btn-outline-danger remove-row"><i class="ri-delete-bin-line"></i></button></div></div>'>+ Add Spec</button>
+                                </div>
+
+                                {{-- Crops Tab --}}
+                                <div class="tab-pane fade" id="crops-pane" role="tabpanel">
+                                    <div class="alert alert-light border mb-3 text-muted"><i class="ri-information-line me-1"></i> Upload an icon and specify categories of recommended crops.</div>
+                                    <div id="crops-container">
+                                        @php $crops = old('recommended_crops', $product->recommended_crops ?? []); @endphp
+                                        @foreach($crops as $index => $crop)
+                                            <div class="row g-2 mb-2 dynamic-row align-items-center border p-2 rounded mx-0">
+                                                @if(!empty($crop['icon']))
+                                                    <div class="col-auto">
+                                                        <img src="{{ Storage::url($crop['icon']) }}" alt="icon" style="height:35px; width:35px; object-fit:contain; border-radius:4px;">
+                                                        <input type="hidden" name="recommended_crops[{{ $index }}][icon_old]" value="{{ $crop['icon'] }}">
+                                                    </div>
+                                                @endif
+                                                <div class="col-12 col-md"><input type="file" name="recommended_crops[{{ $index }}][icon]" class="form-control" accept="image/*" title="Upload Icon"></div>
+                                                <div class="col-12 col-md"><input type="text" name="recommended_crops[{{ $index }}][category]" class="form-control" value="{{ $crop['category'] ?? '' }}" placeholder="Category (e.g. Cereals)"></div>
+                                                <div class="col-12 col-md"><input type="text" name="recommended_crops[{{ $index }}][crops]" class="form-control" value="{{ $crop['crops'] ?? '' }}" placeholder="Crops (e.g. Wheat, Paddy)"></div>
+                                                <div class="col-auto"><button type="button" class="btn btn-outline-danger remove-row"><i class="ri-delete-bin-line"></i></button></div>
+                                            </div>
+                                        @endforeach
+                                        @if(empty($crops))
+                                            <div class="row g-2 mb-2 dynamic-row align-items-center border p-2 rounded mx-0">
+                                                <div class="col-12 col-md"><input type="file" name="recommended_crops[0][icon]" class="form-control" accept="image/*" title="Upload Icon"></div>
+                                                <div class="col-12 col-md"><input type="text" name="recommended_crops[0][category]" class="form-control" placeholder="Category (e.g. Cereals)"></div>
+                                                <div class="col-12 col-md"><input type="text" name="recommended_crops[0][crops]" class="form-control" placeholder="Crops (e.g. Wheat, Paddy)"></div>
+                                                <div class="col-auto"><button type="button" class="btn btn-outline-danger remove-row"><i class="ri-delete-bin-line"></i></button></div>
+                                            </div>
+                                        @endif
+                                    </div>
+                                    <button type="button" class="btn btn-outline-primary mt-2 add-row-indexed" data-target="#crops-container" data-name="recommended_crops" data-html='<div class="row g-2 mb-2 dynamic-row align-items-center border p-2 rounded mx-0"><div class="col-12 col-md"><input type="file" name="recommended_crops[__INDEX__][icon]" class="form-control" accept="image/*" title="Upload Icon"></div><div class="col-12 col-md"><input type="text" name="recommended_crops[__INDEX__][category]" class="form-control" placeholder="Category"></div><div class="col-12 col-md"><input type="text" name="recommended_crops[__INDEX__][crops]" class="form-control" placeholder="Crops"></div><div class="col-auto"><button type="button" class="btn btn-outline-danger remove-row"><i class="ri-delete-bin-line"></i></button></div></div>'>+ Add Crop Category</button>
+                                </div>
+
+                                {{-- Methods Tab --}}
+                                <div class="tab-pane fade" id="methods-pane" role="tabpanel">
+                                    <div class="alert alert-light border mb-3 text-muted"><i class="ri-information-line me-1"></i> Specify application methods and recommended dosages.</div>
+                                    <div id="methods-container">
+                                        @php $methods = old('application_methods', $product->application_methods ?? []); @endphp
+                                        @foreach($methods as $index => $method)
+                                            <div class="row g-2 mb-2 dynamic-row mx-0">
+                                                <div class="col-12 col-sm-5"><input type="text" name="application_methods[{{ $index }}][method]" class="form-control" value="{{ $method['method'] ?? '' }}" placeholder="Method (e.g. Seed Treatment)"></div>
+                                                <div class="col-12 col-sm-5"><input type="text" name="application_methods[{{ $index }}][dose]" class="form-control" value="{{ $method['dose'] ?? '' }}" placeholder="Dose (e.g. 10 ml/kg Seed)"></div>
+                                                <div class="col-auto"><button type="button" class="btn btn-outline-danger remove-row"><i class="ri-delete-bin-line"></i></button></div>
+                                            </div>
+                                        @endforeach
+                                        @if(empty($methods))
+                                            <div class="row g-2 mb-2 dynamic-row mx-0">
+                                                <div class="col-12 col-sm-5"><input type="text" name="application_methods[0][method]" class="form-control" placeholder="Method (e.g. Seed Treatment)"></div>
+                                                <div class="col-12 col-sm-5"><input type="text" name="application_methods[0][dose]" class="form-control" placeholder="Dose (e.g. 10 ml/kg Seed)"></div>
+                                                <div class="col-auto"><button type="button" class="btn btn-outline-danger remove-row"><i class="ri-delete-bin-line"></i></button></div>
+                                            </div>
+                                        @endif
+                                    </div>
+                                    <button type="button" class="btn btn-outline-primary mt-2 add-row-indexed" data-target="#methods-container" data-name="application_methods" data-html='<div class="row g-2 mb-2 dynamic-row mx-0"><div class="col-12 col-sm-5"><input type="text" name="application_methods[__INDEX__][method]" class="form-control" placeholder="Method"></div><div class="col-12 col-sm-5"><input type="text" name="application_methods[__INDEX__][dose]" class="form-control" placeholder="Dose"></div><div class="col-auto"><button type="button" class="btn btn-outline-danger remove-row"><i class="ri-delete-bin-line"></i></button></div></div>'>+ Add Method</button>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
 
                 </div>{{-- /col-lg-8 --}}
 
@@ -555,6 +722,30 @@
     }
 
     updateEmpty();
+    
+    // Dynamic Sections JS
+    document.addEventListener('click', function (e) {
+        if (e.target.classList.contains('remove-row')) {
+            e.target.closest('.dynamic-row').remove();
+        }
+        
+        if (e.target.classList.contains('add-row')) {
+            const targetId = e.target.getAttribute('data-target');
+            const html = e.target.getAttribute('data-html');
+            const container = document.querySelector(targetId);
+            container.insertAdjacentHTML('beforeend', html);
+        }
+
+        if (e.target.classList.contains('add-row-indexed')) {
+            const targetId = e.target.getAttribute('data-target');
+            let html = e.target.getAttribute('data-html');
+            const container = document.querySelector(targetId);
+            const count = container.querySelectorAll('.dynamic-row').length;
+            html = html.replace(/__INDEX__/g, count);
+            container.insertAdjacentHTML('beforeend', html);
+        }
+    });
+
 })();
 </script>
 @endpush

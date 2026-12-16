@@ -38,6 +38,7 @@ class DatabaseSeeder extends Seeder
             PageSeeder::class,
             PaymentGatewaySeeder::class,
             SiteDataSeeder::class,
+            FakeReviewSeeder::class,
         ]);
     }
 }

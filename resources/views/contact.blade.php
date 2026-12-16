@@ -37,13 +37,13 @@
 </a>
 
 <!-- Phone -->
-<a href="tel:+917828333334" class="conif__info-card conif__info-link">
+<a href="tel:+919039057994" class="conif__info-card conif__info-link">
   <div class="conif__info-icon-wrap">
     <img src="../assets/images/phone-icon.svg" alt="Phone" class="conif__info-icon"/>
   </div>
   <div>
     <h5 class="conif__info-title">Phone</h5>
-    <p class="conif__info-desc">+91 78283 33334</p>
+    <p class="conif__info-desc">+91 90390 57994</p>
   </div>
 </a>
 

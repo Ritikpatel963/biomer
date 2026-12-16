@@ -99,6 +99,13 @@ class CartController extends Controller
         ]);
 
         $product   = Product::findOrFail($request->product_id);
+           if ($product->is_upcoming) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This product is coming soon and is not yet available for ordering.',
+            ], 422);
+        }
+
         $variation = $request->variation_id
             ? ProductVariation::findOrFail($request->variation_id)
             : null;

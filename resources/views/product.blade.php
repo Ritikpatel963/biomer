@@ -182,9 +182,6 @@
                 @if($product->featured_image)
                   <img src="{{ Storage::url($product->featured_image) }}"
                        alt="{{ $product->name }}" class="shop__img">
-                @else
-                  <img src="{{ asset('assets/images/product-bottle.svg') }}"
-                       alt="{{ $product->name }}" class="shop__img">
                 @endif
               </a>
 

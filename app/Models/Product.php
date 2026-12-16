@@ -10,8 +10,9 @@ class Product extends Model
     protected $fillable = [
         'name', 'slug', 'sku', 'brand_id', 'category_id',
         'technical_content', 'description', 'short_description',
-        'base_price', 'unit', 'shipping_charge', 'tax_rate', 'gst_rate', 'stock_quantity', 'manage_stock', 'status',
+        'base_price', 'unit', 'shipping_charge', 'tax_rate', 'gst_rate', 'stock_quantity', 'manage_stock', 'status', 'is_upcoming',
         'featured_image', 'video_url', 'meta_title', 'meta_description', 'meta_keyword',
+        'benefits', 'how_it_works', 'product_specifications', 'recommended_crops', 'application_methods',
     ];
 
     protected $casts = [
@@ -20,7 +21,13 @@ class Product extends Model
         'tax_rate'       => 'decimal:2',
         'gst_rate'       => 'decimal:2',
         'manage_stock'   => 'boolean',
+        'is_upcoming'    => 'boolean',
         'stock_quantity' => 'integer',
+        'benefits'       => 'array',
+        'how_it_works'   => 'array',
+        'product_specifications' => 'array',
+        'recommended_crops' => 'array',
+        'application_methods' => 'array',
     ];
 
     protected static function boot()

@@ -30,8 +30,6 @@
             <div class="wl__img-wrap">
                 @if($wishlist->product->featured_image)
                     <img src="{{ Storage::url($wishlist->product->featured_image) }}" alt="{{ $wishlist->product->name }}" class="wl__img">
-                @else
-                    <img src="assets/images/product-bottle.svg" alt="{{ $wishlist->product->name }}" class="wl__img">
                 @endif
 
                 <form action="{{ route('wishlist.remove') }}" method="POST">
