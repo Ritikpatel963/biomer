@@ -8,7 +8,7 @@
     $blogsOpen = request()->routeIs('blog', 'addBlog', 'editBlog', 'blogDetails', 'blog-categories.*', 'dashboard.blog-reviews.*');
     $rolesOpen = request()->routeIs('roleAaccess', 'assignRole', 'roleandaccess.*');
     $usersOpen = request()->routeIs('usersList', 'addUser');
-    $settingsOpen = request()->routeIs('dashboard.home-page.*', 'dashboard.site-settings.*', 'dashboard.google-analytics.*', 'dashboard.header-links.*', 'dashboard.footer-links.*', 'dashboard.pages.*', 'paymentGateway');
+    $settingsOpen = request()->routeIs('dashboard.home-page.*', 'dashboard.reels.*', 'dashboard.site-settings.*', 'dashboard.google-analytics.*', 'dashboard.header-links.*', 'dashboard.footer-links.*', 'dashboard.pages.*', 'paymentGateway');
 @endphp
 
 <aside class="sidebar">
@@ -252,6 +252,10 @@
                         <li>
                             <a href="{{ route('dashboard.home-page.edit') }}"><i
                                     class="ri-circle-fill circle-icon text-warning-main w-auto"></i> Home Page</a>
+                        </li>
+                        <li>
+                            <a href="{{ route('dashboard.reels.index') }}"><i
+                                    class="ri-circle-fill circle-icon text-success-main w-auto"></i> Reels</a>
                         </li>
                         <li>
                             <a href="{{ route('dashboard.site-settings.edit') }}"><i

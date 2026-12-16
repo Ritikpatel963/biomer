@@ -7,6 +7,10 @@
 
 @section('content')
 
+@if (session('error'))
+    <div class="alert alert-danger mb-24" role="alert">{{ session('error') }}</div>
+@endif
+
 @if (session('success'))
     <div class="alert alert-success alert-dismissible fade show mb-24" role="alert">
         <i class="ri-checkbox-circle-line me-2"></i>{{ session('success') }}
