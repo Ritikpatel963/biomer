@@ -508,6 +508,11 @@ Route::middleware(['admin.auth'])->group(function () {
                 Route::get('google-analytics', [\App\Http\Controllers\Admin\SiteSettingController::class, 'editAnalytics'])->name('dashboard.google-analytics.edit');
                 Route::post('google-analytics', [\App\Http\Controllers\Admin\SiteSettingController::class, 'updateAnalytics'])->middleware('permission:edit settings')->name('dashboard.google-analytics.update');
 
+                // Reels (Settings → Reels)
+                Route::get('reels', [\App\Http\Controllers\Admin\ReelController::class, 'index'])->name('dashboard.reels.index');
+                Route::post('reels', [\App\Http\Controllers\Admin\ReelController::class, 'store'])->middleware('permission:edit settings')->name('dashboard.reels.store');
+                Route::delete('reels/{reel}', [\App\Http\Controllers\Admin\ReelController::class, 'destroy'])->middleware('permission:edit settings')->name('dashboard.reels.destroy');
+
                 // Header Links (Settings → Header Links)
                 Route::resource('header-links', \App\Http\Controllers\Admin\HeaderLinkController::class)->names([
                     'index' => 'dashboard.header-links.index',

@@ -264,6 +264,8 @@
             </div>
         </section>
 
+        @include('components.reels')
+
         <section class="partner">
             <div class="wrap">
                 <div class="partner-box"

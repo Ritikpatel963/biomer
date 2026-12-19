@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Blog;
 use App\Models\BlogCategory;
 use Illuminate\Http\Request;
 
@@ -48,6 +49,12 @@ class BlogCategoryController extends Controller
 
     public function destroy(BlogCategory $category)
     {
+        // The database cascades this delete to every blog in the category,
+        // so only empty categories may be removed (trashed blogs count too).
+        if (Blog::withTrashed()->where('category_id', $category->id)->exists()) {
+            return back()->with('error', 'This category still has blogs. Move them to another category first.');
+        }
+
         $category->delete();
         return redirect()->route('blog-categories.index')->with('success', 'Category deleted successfully.');
     }
